@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3864">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>Bot de Propostas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%231f3864%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --az:#1f3864; --vd:#1e8e3e; --vm:#d93025; --am:#f9ab00; --cz:#f1f3f4; --tx:#202124; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, Roboto, Arial, sans-serif; background:#eef1f5; color:var(--tx); }
+  header { background:var(--az); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:18px; }
+  header small { opacity:.8; }
+  main { padding:12px; max-width:640px; margin:0 auto; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin:0 0 10px; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+  .badge { background:var(--am); color:#000; border-radius:10px; padding:2px 8px; font-size:12px; }
+  .estado { display:flex; align-items:center; gap:10px; font-weight:600; font-size:16px; }
+  .bola { width:14px; height:14px; border-radius:50%; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .num { background:var(--cz); border-radius:10px; padding:10px 6px; text-align:center; }
+  .num b { display:block; font-size:22px; }
+  .num span { font-size:11px; color:#5f6368; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  button { border:0; border-radius:10px; padding:13px 10px; font-size:15px; font-weight:600; color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  .b-vd { background:var(--vd); } .b-vm { background:var(--vm); } .b-az { background:var(--az); } .b-cz { background:#5f6368; }
+  .b-p { padding:8px 10px; font-size:13px; }
+  .item { border-top:1px solid #eee; padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .item:first-of-type { border-top:0; }
+  .item .info { font-size:14px; }
+  .item .info small { color:#5f6368; display:block; }
+  .lead { border:1px solid #e0e3e7; border-radius:10px; padding:10px; margin-bottom:10px; }
+  .lead .tit { font-weight:600; font-size:14px; margin-bottom:6px; }
+  .lead .tit small { color:#5f6368; font-weight:400; }
+  label { display:block; font-size:12px; color:#5f6368; margin-top:6px; }
+  input { width:100%; padding:9px; border:1px solid #c5cad3; border-radius:8px; font-size:15px; }
+  .linha2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .alerta { background:#fce8e6; color:#a50e0e; border-radius:10px; padding:10px; margin-bottom:10px; font-size:14px; }
+  .aviso { background:#fef7e0; color:#7a5a00; border-radius:10px; padding:10px; margin-bottom:10px; font-size:14px; }
+  .log { font-size:12px; border-top:1px solid #eee; padding:6px 0; }
+  .log .n-ERRO { color:var(--vm); font-weight:700; } .log .n-ALERTA { color:#b06000; font-weight:700; } .log .n-OK { color:var(--vd); font-weight:700; }
+  #msg { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#323232; color:#fff; padding:10px 16px; border-radius:8px; font-size:14px; display:none; max-width:90%; z-index:10; }
+  .vazio { color:#80868b; font-size:13px; }
+  details summary { cursor:pointer; font-weight:600; font-size:15px; }
+  .grupo { border:1px solid #e0e3e7; border-radius:12px; padding:12px; margin-bottom:12px; background:#fafbfc; }
+  .grupo .gtit { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .grupo .gtit b { font-size:15px; }
+  .pill { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; margin-right:4px; }
+  .p-ok { background:#e6f4ea; color:#137333; } .p-set { background:#fef7e0; color:#7a5a00; } .p-no { background:#fce8e6; color:#a50e0e; }
+  .mini { font-size:12px; color:#5f6368; margin-top:4px; }
+  .mini a { color:#1a73e8; }
+  .btn-link { display:block; text-align:center; text-decoration:none; background:#1f3864; color:#fff; border-radius:10px; padding:13px 10px; font-size:15px; font-weight:600; margin-top:10px; }
+  .btn-link.off { opacity:.5; }
+  textarea { width:100%; min-height:120px; padding:9px; border:1px solid #c5cad3; border-radius:8px; font-size:13px; font-family:monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 Bot de Propostas</h1>
+  <small id="atualizado">carregando…</small>
+</header>
+<main>
+  <div id="alertas"></div>
+
+  <div class="card">
+    <div class="estado"><div class="bola" id="bola"></div><span id="estado">…</span></div>
+    <div class="btns">
+      <button class="b-vd" id="bIniciar" onclick="acao('painelIniciar','Iniciando…')">▶ Iniciar</button>
+      <button class="b-vm" id="bPausar" onclick="acao('painelPausar','Pausando…')">⏸ Pausar</button>
+      <button class="b-az" onclick="acao('painelRodar','Rodando ciclo…')">⚡ Rodar agora</button>
+      <button class="b-cz" onclick="carregar()">🔄 Atualizar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 Nova pesquisa</h2>
+    <label>Tipo de cliente *</label><input id="p_tipo" placeholder="Ex.: Escolas particulares" oninput="linkPesquisa()">
+    <div class="linha2">
+      <div><label>Cidade ou região *</label><input id="p_regiao" placeholder="Ex.: Aparecida de Goiânia" oninput="linkPesquisa()"></div>
+      <div><label>Quantidade</label><input id="p_qtd" inputmode="numeric" value="30" oninput="linkPesquisa()"></div>
+    </div>
+    <a class="btn-link" id="p_link" href="#" target="_blank" rel="noopener" onclick="return abrirPesquisa(event)">🔎 Pesquisar com o Claude</a>
+    <div class="mini">Abre o Claude com a pesquisa já escrita: é só tocar em <b>Enviar</b>. Quando ele terminar, toque em <b>Copiar</b> no bloco de código e cole em <b>📥 Importar pesquisa</b>, aqui embaixo.</div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 Pesquisas para aprovar <span class="badge" id="nAprovar">0</span></h2>
+    <div id="aprovar"></div>
+  </div>
+
+  <div class="card">
+    <details id="detImp">
+      <summary>📥 Importar pesquisa (colar)</summary>
+      <div class="mini">Cole aqui o bloco que o outro Claude gerou (do <b>[</b> até o <b>]</b>). Os contatos entram em "Pesquisas para aprovar". Quem já recebeu proposta é ignorado.</div>
+      <textarea id="impTexto" placeholder='[{"cliente": "...", "email": "...", "whatsapp": "..."}]'></textarea>
+      <div class="btns" style="grid-template-columns:1fr"><button class="b-az" onclick="importar()">Importar</button></div>
+    </details>
+  </div>
+
+  <div class="card" id="cardContato" style="display:none">
+    <h2>📞 Aguardando contato do setor <span class="badge" id="nContato">0</span></h2>
+    <div class="mini" style="margin-bottom:8px">O bot pediu o contato certo num WhatsApp de setor. Se responderem, informe aqui. Sem resposta no prazo, a proposta vai sozinha por e-mail.</div>
+    <div id="contato"></div>
+  </div>
+
+  <div class="card">
+    <details id="detNovo">
+      <summary>➕ Cadastrar cliente</summary>
+      <label>Cliente / Órgão *</label><input id="n_empresa" placeholder="Prefeitura Municipal de ...">
+      <div class="linha2">
+        <div><label>Contato (nome)</label><input id="n_nome"></div>
+        <div><label>Cidade</label><input id="n_cidade"></div>
+      </div>
+      <label>E-mail</label><input id="n_email" type="email" inputmode="email">
+      <div class="linha2">
+        <div><label>WhatsApp (com DDD)</label><input id="n_whats" inputmode="tel"></div>
+        <div><label>Valor cobertura (R$)</label><input id="n_vcob" inputmode="decimal" placeholder="padrão"></div>
+      </div>
+      <label>Serviço de interesse</label><input id="n_servico">
+      <div class="btns" style="grid-template-columns:1fr"><button class="b-vd" onclick="novoCliente()">Cadastrar e enviar proposta</button></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Hoje</h2>
+    <div class="grid">
+      <div class="num"><b id="e1">0</b><span>1 · Propostas</span></div>
+      <div class="num"><b id="e2">0</b><span>2 · Avisos</span></div>
+      <div class="num"><b id="e3">0</b><span>3 · Follow-ups</span></div>
+      <div class="num"><b id="e3b">0</b><span>3b · Lembretes</span></div>
+      <div class="num"><b id="e4">0</b><span>4 · Reuniões</span></div>
+      <div class="num"><b id="resp">0</b><span>💬 Respostas</span></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div class="num"><b id="aguard">0</b><span>⏱ Em acompanhamento</span></div>
+      <div class="num"><b id="whats">0</b><span>📲 WhatsApp hoje</span></div>
+      <div class="num"><b id="cota">0</b><span>✉ Cota e-mail</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🗓 Prontos para reunião</h2>
+    <div id="reuniao"></div>
+  </div>
+
+  <div class="card">
+    <h2>❌ Erros / verificar</h2>
+    <div id="erros"></div>
+  </div>
+
+  <div class="card">
+    <h2>⏱ Em acompanhamento</h2>
+    <div id="aguardando"></div>
+  </div>
+
+  <div class="card">
+    <h2>📜 Últimos eventos</h2>
+    <div id="logs"></div>
+  </div>
+</main>
+<div id="msg"></div>
+
+<script>
+  // Link do app: ...#u=<URL do bot>&t=<token>. Fica guardado no celular.
+  const CFG_ = (function () {
+    const h = new URLSearchParams(location.hash.slice(1));
+    let u = h.get('u') || '', t = h.get('t') || '';
+    try {
+      if (u && t) localStorage.setItem('botcfg', JSON.stringify({ u: u, t: t }));
+      else { const c = JSON.parse(localStorage.getItem('botcfg') || '{}'); u = c.u || ''; t = c.t || ''; }
+    } catch (e) { }
+    return { u: u, t: t };
+  })();
+  const TOKEN = CFG_.t;
+  // Mesmo jeito de chamar do Google (google.script.run), só que pela internet, sem depender da conta Google do celular
+  window.google = { script: { run: (function mk(ok, fail) {
+    return new Proxy({}, { get: function (_, nome) {
+      if (nome === 'withSuccessHandler') return function (f) { return mk(f, fail); };
+      if (nome === 'withFailureHandler') return function (f) { return mk(ok, f); };
+      return function () {
+        const args = Array.prototype.slice.call(arguments);
+        if (!CFG_.u || !CFG_.t) { if (fail) fail(new Error('Link incompleto. Abra o app pelo link completo que veio da planilha.')); return; }
+        fetch(CFG_.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: nome, args: args }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.ok) { if (ok) ok(j.res); } else if (fail) fail(new Error(j.erro)); })
+          .catch(function () { if (fail) fail(new Error('Sem conexão com o bot. Confira a internet e tente de novo.')); });
+      };
+    } });
+  })() } };
+  let ocupado = false;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function toast(t) { const m = document.getElementById('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(window._tm); window._tm = setTimeout(() => m.style.display = 'none', 6000); }
+  function ha(ms) { if (!ms) return 'nunca'; const s = Math.round((Date.now() - ms) / 1000); if (s < 60) return s + 's atrás'; if (s < 3600) return Math.round(s / 60) + ' min atrás'; return Math.round(s / 3600) + 'h atrás'; }
+  function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function editando() { const a = document.activeElement; return a && a.tagName === 'INPUT'; }
+
+  function carregar() {
+    google.script.run.withSuccessHandler(render).withFailureHandler(e => toast('Erro: ' + e.message)).painelDados(TOKEN);
+  }
+
+  function acao(fn, texto, a1, a2) {
+    if (ocupado) return;
+    ocupado = true; toast(texto);
+    document.querySelectorAll('button').forEach(b => b.disabled = true);
+    const fim = () => { ocupado = false; document.querySelectorAll('button').forEach(b => b.disabled = false); };
+    const r = google.script.run
+      .withSuccessHandler(res => { fim(); toast(res || 'Feito'); carregar(); })
+      .withFailureHandler(e => { fim(); toast('Erro: ' + e.message); });
+    if (a2 !== undefined) r[fn](TOKEN, a1, a2); else if (a1 !== undefined) r[fn](TOKEN, a1); else r[fn](TOKEN);
+  }
+
+  // Toque duplo para confirmar (confirm() pode ser bloqueado no web app)
+  function confirmar(btn, fn, texto, a1, a2) {
+    if (btn.dataset.arm === '1') { btn.dataset.arm = ''; acao(fn, texto, a1, a2); return; }
+    btn.dataset.arm = '1'; const orig = btn.textContent; btn.textContent = 'Toque de novo p/ confirmar';
+    setTimeout(() => { btn.dataset.arm = ''; btn.textContent = orig; }, 4000);
+  }
+
+  function aprovar(btn, id) {
+    const d = { empresa: val('a_emp_' + id), nome: val('a_nome_' + id), cidade: val('a_cid_' + id),
+                email: val('a_email_' + id), whats: val('a_whats_' + id), vcob: val('a_vcob_' + id) };
+    if (!d.email && !d.whats) { toast('Preencha e-mail ou WhatsApp.'); return; }
+    confirmar(btn, 'painelAprovar', 'Aprovando e enviando…', id, d);
+  }
+
+  let PLANILHA = '';
+  function textoPesquisa(tipo, regiao, qtd) {
+    const d = new Date(), hoje = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    const nome = tipo + ' – ' + regiao + ' – ' + hoje;
+    return 'Monte uma lista de contatos institucionais para o Portal Notícias Goiás enviar uma proposta de parceria de divulgação. Um robô vai mandar e-mails e WhatsApp sozinho com essa lista, então precisão vale mais que quantidade.\n\n' +
+      'PESQUISA: ' + tipo + ' em ' + regiao + ' — até ' + qtd + ' contatos.\n\n' +
+      'REGRAS\n' +
+      '1. Pesquise na web e use só fontes oficiais (site da instituição, portal de transparência, página oficial em rede social). Abra cada página de onde tirar um dado.\n' +
+      '2. Nunca invente nem complete dados: se não achar, deixe vazio.\n' +
+      '3. E-mail: prefira o da comunicação/imprensa, depois diretoria/presidência, depois o geral. Só um e-mail.\n' +
+      '4. WhatsApp: só se uma página oficial disser que o número é WhatsApp. tipo_whatsapp = OK (atendimento geral, comunicação, secretaria ou diretoria), SETOR (só de um setor que não decide, como cobrança, financeiro, agendamento, ouvidoria, lista de transmissão; diga qual em setor_whatsapp) ou NAO (sem WhatsApp oficial). Número só com dígitos, com 55 e DDD.\n' +
+      '5. telefone: se NÃO achar WhatsApp oficial, procure qualquer telefone oficial da instituição (fixo ou celular, de preferência da secretaria, diretoria ou comunicação) e coloque em telefone, só dígitos com DDD. Se achou WhatsApp, deixe telefone vazio.\n' +
+      '6. alerta: aviso curto (sede em outra cidade, eleição recente, dado antigo). fontes: links separados por espaço.\n' +
+      '7. Não repita instituições' + (PLANILHA ? ' e não inclua quem já estiver na aba Clientes da planilha (pode ler a planilha ' + PLANILHA + ' , só para conferir)' : '') + '.\n\n' +
+      'CAMPOS (um contato por linha, nesta ordem): pesquisa = "' + nome + '" | segmento = "' + tipo + '" | cliente (nome oficial) | sigla | cidade | contato (nome do responsável, só de fonte oficial) | email | whatsapp | tipo_whatsapp | setor_whatsapp | telefone | alerta | fontes\n\n' +
+      'ENTREGA\n' +
+      'Não tente gravar na planilha. Entregue um único bloco de código JSON (lista de objetos com exatamente esses nomes de campo), sem nada além do JSON dentro do bloco. O Francis vai copiar esse bloco e colar no app.\n\n' +
+      'No final, resuma em 4 linhas: total de contatos; quantos WhatsApp OK, SETOR e NAO; quantos só com telefone; quantos sem e-mail.';
+  }
+  function dadosPesquisa() {
+    const tipo = val('p_tipo'), regiao = val('p_regiao'), qtd = Math.max(1, Math.min(100, parseInt(val('p_qtd'), 10) || 30));
+    return { tipo, regiao, qtd, ok: !!(tipo && regiao) };
+  }
+  function linkPesquisa() {
+    const p = dadosPesquisa(), a = document.getElementById('p_link');
+    a.classList.toggle('off', !p.ok);
+    a.href = p.ok ? 'https://claude.ai/new?q=' + encodeURIComponent(textoPesquisa(p.tipo, p.regiao, p.qtd)) : '#';
+  }
+  function abrirPesquisa(e) {
+    const p = dadosPesquisa();
+    if (!p.ok) { e.preventDefault(); toast('Preencha o tipo de cliente e a cidade.'); return false; }
+    const txt = textoPesquisa(p.tipo, p.regiao, p.qtd);
+    try { navigator.clipboard.writeText(txt); } catch (x) { }
+    toast('Abrindo o Claude… Se a mensagem não aparecer escrita, é só colar (o texto já foi copiado).');
+    return true; // segue o link
+  }
+
+  function importar() {
+    const t = val('impTexto');
+    if (!t) { toast('Cole o texto da pesquisa primeiro.'); return; }
+    acao('painelImportar', 'Importando…', t);
+    document.getElementById('impTexto').value = '';
+    document.getElementById('detImp').open = false;
+  }
+
+  function contatoOk(btn, id) {
+    const d = { whats: val('c_whats_' + id), email: val('c_email_' + id) };
+    if (!d.whats && !d.email) { toast('Informe o WhatsApp ou o e-mail que o setor passou.'); return; }
+    acao('painelContato', 'Salvando contato…', id, d);
+  }
+
+  function pillWa(c) {
+    if (c.watipo === 'SETOR') return '<span class="pill p-set">WhatsApp só do setor' + (c.wasetor ? ': ' + esc(c.wasetor) : '') + '</span>';
+    if (c.whats && c.whats.replace(/\D/g, '')) return '<span class="pill p-ok">WhatsApp ok</span>';
+    return '<span class="pill p-no">sem WhatsApp</span>';
+  }
+
+  function novoCliente() {
+    const d = { empresa: val('n_empresa'), nome: val('n_nome'), cidade: val('n_cidade'), email: val('n_email'),
+                whats: val('n_whats'), vcob: val('n_vcob'), servico: val('n_servico') };
+    if (!d.empresa && !d.nome) { toast('Preencha o Cliente/Órgão.'); return; }
+    if (!d.email && !d.whats) { toast('Preencha e-mail ou WhatsApp.'); return; }
+    acao('painelNovoCliente', 'Cadastrando…', d);
+    ['n_empresa','n_nome','n_cidade','n_email','n_whats','n_vcob','n_servico'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('detNovo').open = false;
+  }
+
+  function campo(rot, id, v, tipo) {
+    return '<label>' + rot + '</label><input id="' + id + '" value="' + esc(v) + '"' + (tipo ? ' inputmode="' + tipo + '"' : '') + '>';
+  }
+
+  function render(d) {
+    if (d.planilhaUrl && PLANILHA !== d.planilhaUrl) { PLANILHA = d.planilhaUrl; linkPesquisa(); }
+    document.getElementById('atualizado').textContent = 'v' + d.versao + ' · atualizado ' + new Date().toLocaleTimeString('pt-BR');
+    const bola = document.getElementById('bola'), est = document.getElementById('estado');
+    if (d.pausado) { bola.style.background = 'var(--vm)'; est.textContent = 'PAUSADO'; }
+    else if (!d.horario) { bola.style.background = 'var(--am)'; est.textContent = 'Ligado – fora do horário de envio'; }
+    else { bola.style.background = 'var(--vd)'; est.textContent = 'RODANDO'; }
+    document.getElementById('bIniciar').style.display = d.pausado ? '' : 'none';
+    document.getElementById('bPausar').style.display = d.pausado ? 'none' : '';
+
+    const al = [];
+    if (d.teste) al.push('<div class="aviso">🧪 <b>MODO TESTE</b>: e-mails vão para ' + esc(d.emailTeste) + '. Esperas em minutos.</div>');
+    if (!d.pausado && d.ultimoCiclo && (d.agora - d.ultimoCiclo) > 15 * 60000) al.push('<div class="alerta">⚠ O ciclo automático não roda há ' + ha(d.ultimoCiclo) + '.</div>');
+    if (d.fila.pendentes > 0 && (!d.whatsHeartbeat || (d.agora - d.whatsHeartbeat) > 10 * 60000)) al.push('<div class="alerta">📲 ' + d.fila.pendentes + ' mensagem(ns) de WhatsApp na fila, mas o robô do PC não dá sinal (' + ha(d.whatsHeartbeat) + ').</div>');
+    if (d.fila.pendentes > d.limiteWhats) al.push('<div class="aviso">📲 A fila do WhatsApp (' + d.fila.pendentes + ') está maior que o limite diário (' + d.limiteWhats + '). Algumas mensagens vão sair só amanhã.</div>');
+    if (d.cota <= 10) al.push('<div class="alerta">✉ Cota diária de e-mail quase no fim (' + d.cota + ' restantes).</div>');
+    document.getElementById('alertas').innerHTML = al.join('');
+
+    const s = d.st;
+    ['e1','e2','e3','e3b','e4','resp'].forEach(k => document.getElementById(k).textContent = s[k]);
+    document.getElementById('aguard').textContent = s.aguardando;
+    document.getElementById('cota').textContent = d.cota;
+    document.getElementById('whats').textContent = d.fila.hoje + '/' + d.limiteWhats;
+    document.getElementById('nAprovar').textContent = d.aprovar.length;
+
+    // Não redesenha os formulários de aprovação enquanto o Francis está digitando
+    if (!editando()) {
+      const grupos = {};
+      d.aprovar.forEach(c => { (grupos[c.pesquisa] = grupos[c.pesquisa] || []).push(c); });
+      const cardLead = c =>
+        '<div class="lead"><div class="tit">' + esc(c.empresa || c.nome) + ' <small>· ' + esc(c.sigla || c.id) + (c.segmento ? ' · ' + esc(c.segmento) : '') + '</small></div>' +
+        '<div class="mini">' + pillWa(c) + (c.email ? '<span class="pill p-ok">e-mail</span>' : '<span class="pill p-no">sem e-mail</span>') +
+        (c.tel ? ' <span class="pill p-ok">📞 ' + esc(c.tel) + '</span>' : '') +
+        (c.fonte ? ' <a href="' + esc(c.fonte) + '" target="_blank">fonte</a>' : '') + '</div>' +
+        (c.alerta ? '<div class="aviso" style="margin:6px 0 0">⚠ ' + esc(c.alerta) + '</div>' : '') +
+        campo('Cliente / Órgão', 'a_emp_' + c.id, c.empresa) +
+        '<div class="linha2"><div>' + campo('Contato', 'a_nome_' + c.id, c.nome) + '</div><div>' + campo('Cidade', 'a_cid_' + c.id, c.cidade) + '</div></div>' +
+        campo('E-mail', 'a_email_' + c.id, c.email, 'email') +
+        '<div class="linha2"><div>' + campo('WhatsApp', 'a_whats_' + c.id, c.whats, 'tel') + '</div><div>' + campo('Valor cobertura (R$)', 'a_vcob_' + c.id, c.vcob, 'decimal') + '</div></div>' +
+        '<div class="btns"><button class="b-vd b-p" onclick="aprovar(this,\'' + esc(c.id) + '\')">✅ Aprovar e enviar</button>' +
+        '<button class="b-cz b-p" onclick="confirmar(this,\'painelDescartar\',\'Descartando…\',\'' + esc(c.id) + '\')">🗑 Descartar</button></div></div>';
+      const nomes = Object.keys(grupos);
+      document.getElementById('aprovar').innerHTML = nomes.length ? nomes.map((g, gi) =>
+        '<div class="grupo"><div class="gtit"><div><b>' + esc(g) + '</b><div class="mini">' + grupos[g].length + ' contato(s) · ' +
+        grupos[g].filter(c => c.watipo === 'SETOR').length + ' com WhatsApp de setor</div></div>' +
+        '<button class="b-vd b-p" data-g="' + gi + '" onclick="confirmar(this,\'painelAprovarTodos\',\'Aprovando todos…\',GN[' + gi + '])">✅ Aprovar todos</button></div>' +
+        '<details style="margin-top:8px"><summary style="font-size:13px">Ver e ajustar um por um</summary>' + grupos[g].map(cardLead).join('') + '</details></div>'
+      ).join('') : '<div class="vazio">Nenhuma pesquisa esperando aprovação.</div>';
+      window.GN = nomes;
+    }
+
+    document.getElementById('cardContato').style.display = d.contato.length ? '' : 'none';
+    document.getElementById('nContato').textContent = d.contato.length;
+    if (!editando()) document.getElementById('contato').innerHTML = d.contato.map(c =>
+      '<div class="lead"><div class="tit">' + esc(c.empresa || c.nome) + ' <small>· ' + esc(c.wasetor || 'setor') + ' · faltam ' + esc(c.falta) + '</small></div>' +
+      '<div class="linha2"><div>' + campo('WhatsApp que passaram', 'c_whats_' + c.id, '', 'tel') + '</div><div>' + campo('ou e-mail que passaram', 'c_email_' + c.id, '', 'email') + '</div></div>' +
+      '<div class="btns"><button class="b-vd b-p" onclick="contatoOk(this,\'' + esc(c.id) + '\')">Recebi o contato</button>' +
+      '<button class="b-cz b-p" onclick="confirmar(this,\'painelSemContato\',\'Seguindo por e-mail…\',\'' + esc(c.id) + '\')">Não tem</button></div></div>'
+    ).join('');
+
+    document.getElementById('reuniao').innerHTML = d.reuniao.length ? d.reuniao.map(c =>
+      '<div class="item"><div class="info">' + esc(c.empresa || c.nome) + (c.respondeu ? ' 💬' : '') + '<small>' + esc(c.status) + '</small></div>' +
+      '<button class="b-vd b-p" onclick="confirmar(this,\'painelReuniao\',\'Enviando mensagem de reunião…\',\'' + esc(c.id) + '\')">Chamar p/ reunião</button></div>'
+    ).join('') : '<div class="vazio">Aparecem aqui quem respondeu ou já recebeu todos os lembretes.</div>';
+
+    document.getElementById('erros').innerHTML = d.erros.length ? d.erros.map(c =>
+      '<div class="item"><div class="info">' + esc(c.empresa || c.nome) + '<small>' + esc(c.erro || c.status) + '</small></div></div>'
+    ).join('') + '<div class="vazio" style="margin-top:6px">Corrija na planilha e apague a célula ERRO/VERIFICAR da etapa para tentar de novo.</div>' : '<div class="vazio">Nenhum erro 👍</div>';
+
+    document.getElementById('aguardando').innerHTML = d.aguardando.length ? d.aguardando.map(c =>
+      '<div class="item"><div class="info">' + esc(c.empresa || c.nome) + '<small>' + esc(c.status) + '</small></div>' +
+      '<button class="b-cz b-p" onclick="acao(\'painelRespondeu\',\'Marcando…\',\'' + esc(c.id) + '\')">💬 Respondeu</button></div>'
+    ).join('') : '<div class="vazio">Ninguém em acompanhamento.</div>';
+
+    document.getElementById('logs').innerHTML = d.logs.length ? d.logs.map(l =>
+      '<div class="log"><span class="n-' + esc(l.nivel) + '">' + esc(l.nivel) + '</span> ' + esc(l.data) + ' ' + esc(l.cli) + ' ' + esc(l.etapa) + ' — ' + esc(l.msg) + '</div>'
+    ).join('') : '<div class="vazio">Sem eventos.</div>';
+  }
+
+  carregar();
+  setInterval(() => { if (!ocupado && !document.hidden && !editando()) carregar(); }, 30000);
+</script>
+</body>
+</html>
