@@ -99,6 +99,10 @@
       <button class="b-ouro" id="bPausar" onclick="confirmar(this,'painelPausar','Pausando…')">Pausar</button>
       <button class="b-ouro" id="bIniciar" onclick="acao('painelIniciar','Ligando…')">Ligar</button>
     </div>
+    <div class="grid2" style="margin:10px 0 12px">
+      <button class="b-linha" onclick="acao('painelRodar','Enviando o que estiver pronto…')">Enviar agora</button>
+      <button class="b-cinza" onclick="carregar(true)">Atualizar</button>
+    </div>
     <div class="grid3" style="margin-bottom:12px">
       <div class="num"><b id="n1">0</b><span>propostas hoje</span></div>
       <div class="num"><b id="n2">0</b><span>responderam hoje</span></div>
@@ -106,10 +110,6 @@
     </div>
     <div class="card destaque"><h2>Precisa de você</h2><div id="pendencias"></div></div>
     <div class="card"><h2 style="color:var(--tx)">O que aconteceu agora há pouco</h2><div id="eventos"></div></div>
-    <div class="grid2">
-      <button class="b-linha" onclick="acao('painelRodar','Enviando o que estiver pronto…')">Enviar agora</button>
-      <button class="b-cinza" onclick="carregar(true)">Atualizar</button>
-    </div>
   </section>
 
   <!-- ========== PESQUISAR ========== -->
@@ -152,6 +152,19 @@
   <!-- ========== PROPOSTAS (GERADOR) ========== -->
   <section class="aba" id="a-propostas">
     <h1>Gerador de proposta</h1>
+    <div class="card" style="margin-bottom:12px">
+      <h2>Como usar (rápido)</h2>
+      <div class="mini" style="line-height:1.5">
+        <b>1.</b> Escolha para quem é (ou “Só montar um modelo”).<br>
+        <b>2.</b> Escolha o modelo. “Da pasta Modelos” são arquivos que você edita no Google Docs.<br>
+        <b>3.</b> Toque em <b>Ver PDF</b> para conferir. Se quiser guardar, toque em <b>Salvar modelo</b>. Para enviar, toque em <b>Enviar</b>.
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="b-linha" onclick="atualizarModelos()">Atualizar modelos do Drive</button>
+        <a class="btn b-cinza" id="g_pastaModelos" href="#" target="_blank" rel="noopener">Abrir pasta Modelos</a>
+      </div>
+      <div class="mini" style="margin-top:6px">Depois de colar um modelo novo na pasta, toque em <b>Atualizar modelos do Drive</b>.</div>
+    </div>
     <div class="grid2">
       <div><label for="g_alvo">Para quem</label><select id="g_alvo" onchange="carregarProposta()"></select></div>
       <div><label for="g_modelo">Modelo</label><select id="g_modelo" onchange="carregarProposta(true)"></select></div>
@@ -331,9 +344,26 @@
   function carregar(avisar) {
     chamar('painelDados', [], d => { D = d; desenhar(); if (avisar) toast('Atualizado.', 2000); });
   }
+  function setPastaModelos(m) {
+    const a = $('g_pastaModelos');
+    if (!a) return;
+    if (m && m.pastaModelos) { a.href = m.pastaModelos; a.style.display = ''; }
+    else a.style.display = 'none';
+  }
   function garantirModelos(depois) {
     if (MODELOS.length) { depois && depois(); return; }
-    chamar('painelModelos', [], m => { MODELOS = m.modelos; CATALOGO = m.catalogo; depois && depois(); });
+    chamar('painelModelos', [], m => { MODELOS = m.modelos; CATALOGO = m.catalogo; setPastaModelos(m); depois && depois(); });
+  }
+  function atualizarModelos() {
+    if (ocupado) return;
+    const atual = val('g_modelo');
+    ocupado = true; toast('Atualizando modelos do Drive…', 20000);
+    chamar('painelAtualizarModelos', [], m => {
+      ocupado = false; MODELOS = m.modelos || []; CATALOGO = m.catalogo || CATALOGO; setPastaModelos(m);
+      const sel = $('g_modelo');
+      if (sel) sel.innerHTML = '<option value="">Automático (pelo tipo de cliente)</option>' + opcoesModelos(atual);
+      toast(m.msg || 'Modelos atualizados.');
+    }, e => { ocupado = false; toast('Erro: ' + e.message, 9000); });
   }
   function nomeFam(f) { return { PREF: 'Prefeituras', EMP: 'Empresas', EMPAUTA: 'EM PAUTA', ARQUIVO: 'arquivo' }[f] || f; }
   function opcoesModelos(sel) {
@@ -655,6 +685,7 @@
       ocupado = false;
       if (typeof r === 'string') { toast(r); return; }
       toast(r.msg); P.id = r.id; P.nome = r.nome; P.origem = 'MEU'; $('g_salvarCard').style.display = 'none'; $('g_apagar').style.display = '';
+      if (r.driveUrl) $('g_pdf').innerHTML = '<a class="btn b-linha larga" href="' + esc(r.driveUrl) + '" target="_blank" rel="noopener">Abrir cópia do modelo no Drive</a>';
       MODELOS = []; garantirModelos(() => { $('g_modelo').innerHTML = '<option value="">Automático (pelo tipo de cliente)</option>' + opcoesModelos(r.id); });
     }, e => { ocupado = false; toast('Erro: ' + e.message, 9000); });
   }
