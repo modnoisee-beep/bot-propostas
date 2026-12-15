@@ -99,6 +99,10 @@
       <button class="b-ouro" id="bPausar" onclick="confirmar(this,'painelPausar','Pausando…')">Pausar</button>
       <button class="b-ouro" id="bIniciar" onclick="acao('painelIniciar','Ligando…')">Ligar</button>
     </div>
+    <div class="grid2" style="margin:10px 0 12px">
+      <button class="b-linha" onclick="acao('painelRodar','Enviando o que estiver pronto…')">Enviar agora</button>
+      <button class="b-cinza" onclick="carregar(true)">Atualizar</button>
+    </div>
     <div class="grid3" style="margin-bottom:12px">
       <div class="num"><b id="n1">0</b><span>propostas hoje</span></div>
       <div class="num"><b id="n2">0</b><span>responderam hoje</span></div>
@@ -106,10 +110,6 @@
     </div>
     <div class="card destaque"><h2>Precisa de você</h2><div id="pendencias"></div></div>
     <div class="card"><h2 style="color:var(--tx)">O que aconteceu agora há pouco</h2><div id="eventos"></div></div>
-    <div class="grid2">
-      <button class="b-linha" onclick="acao('painelRodar','Enviando o que estiver pronto…')">Enviar agora</button>
-      <button class="b-cinza" onclick="carregar(true)">Atualizar</button>
-    </div>
   </section>
 
   <!-- ========== PESQUISAR ========== -->
@@ -152,50 +152,69 @@
   <!-- ========== PROPOSTAS (GERADOR) ========== -->
   <section class="aba" id="a-propostas">
     <h1>Gerador de proposta</h1>
+    <div class="card" style="margin-bottom:12px">
+      <h2>Como usar (rápido)</h2>
+      <div class="mini" style="line-height:1.6">
+        <b>1.</b> Em <b>Quem vai receber a proposta?</b>, escolha o cliente/lote. Se quiser só mexer no modelo (sem enviar), escolha <b>Ninguém — só criar/ajustar modelo</b>.<br>
+        <b>2.</b> O <b>Modelo padrão</b> já vem pronto. Normalmente você só clica em <b>Ver PDF</b> para conferir.<br>
+        <b>3.</b> Para enviar, clique em <b>Enviar</b>. Para guardar uma versão sua, clique em <b>Criar / editar modelo</b>.
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <button class="b-linha" onclick="atualizarModelos()">Atualizar modelos do Drive</button>
+        <a class="btn b-cinza" id="g_pastaModelos" href="#" target="_blank" rel="noopener">Abrir pasta Modelos</a>
+      </div>
+      <div class="mini" style="margin-top:6px">Colocou um modelo novo no Drive? Clique em <b>Atualizar modelos do Drive</b>.</div>
+    </div>
     <div class="grid2">
-      <div><label for="g_alvo">Para quem</label><select id="g_alvo" onchange="carregarProposta()"></select></div>
+      <div><label for="g_alvo">Quem vai receber a proposta?</label><select id="g_alvo" onchange="carregarProposta()"></select></div>
       <div><label for="g_modelo">Modelo</label><select id="g_modelo" onchange="carregarProposta(true)"></select></div>
     </div>
     <div class="mini" id="g_info" style="margin:8px 0 12px"></div>
     <div id="g_corpo" style="display:none">
       <div class="card">
-        <div class="entre"><h2 style="margin:0">Itens da proposta</h2><span class="mini">toque ✎ para o texto</span></div>
-        <div id="g_itens" style="margin-top:10px"></div>
-        <select id="g_add" onchange="addItem(this)" style="border-style:dashed;color:var(--ouro)"><option value="">+ Adicionar item…</option></select>
+        <div class="entre"><h2 style="margin:0">Resumo do envio</h2><button class="b-cinza peq" id="g_btnEditar" onclick="toggleEditarModelo()">Criar / editar modelo</button></div>
+        <div class="mini" id="g_resumoModelo" style="margin-top:8px;line-height:1.5"></div>
       </div>
-      <div class="card">
-        <h2>Valores</h2>
-        <label for="g_modo">Como mostrar o valor</label>
-        <select id="g_modo" onchange="lerForm();desenharValores()">
-          <option value="PACOTE">Valor cheio com desconto (condição especial)</option>
-          <option value="MENSAL">Um valor mensal</option>
-          <option value="PLANOS">Planos para o cliente escolher (valor de cada item)</option>
-        </select>
-        <div id="g_valores"></div>
+      <div id="g_editor" style="display:none">
+        <div class="card">
+          <div class="entre"><h2 style="margin:0">Itens da proposta</h2><span class="mini">toque ✎ para editar o texto</span></div>
+          <div id="g_itens" style="margin-top:10px"></div>
+          <select id="g_add" onchange="addItem(this)" style="border-style:dashed;color:var(--ouro)"><option value="">+ Adicionar item…</option></select>
+        </div>
+        <div class="card">
+          <h2>Valores</h2>
+          <label for="g_modo">Como mostrar o valor</label>
+          <select id="g_modo" onchange="lerForm();desenharValores()">
+            <option value="PACOTE">Valor cheio com desconto (condição especial)</option>
+            <option value="MENSAL">Um valor mensal</option>
+            <option value="PLANOS">Planos para o cliente escolher (valor de cada item)</option>
+          </select>
+          <div id="g_valores"></div>
+        </div>
+        <div class="card">
+          <h2>Textos da proposta</h2>
+          <div class="grid2" id="g_textos"></div>
+          <div id="g_txtEditor" style="display:none;margin-top:10px">
+            <label for="g_txtTit">Título (vazio = sem título)</label><input id="g_txtTit">
+            <label for="g_txt">Texto (linhas com “• ” viram tópicos; [CLIENTE] vira o nome)</label><textarea id="g_txt" style="min-height:160px"></textarea>
+          </div>
+        </div>
+        <div class="card" id="g_salvarCard">
+          <label for="g_nomeModelo">Nome do novo modelo (para salvar)</label><input id="g_nomeModelo" placeholder="Ex.: Prefeituras – pacote 4 mil">
+          <button class="b-ouro larga" style="margin-top:10px" onclick="salvarModelo()">Salvar como novo modelo</button>
+          <div class="mini" style="margin-top:6px">Salvar cria uma cópia no app e também na pasta Modelos do Drive.</div>
+        </div>
       </div>
       <div class="card" id="g_fraseCard">
         <h2>Frase sobre o cliente</h2>
         <div class="mini">Entra no texto: “Nossa proposta é … para <i>[esta frase]</i>”. Se ficar vazia, usa a frase padrão do modelo.</div>
         <textarea id="g_frase" style="margin-top:8px;min-height:70px"></textarea>
       </div>
-      <div class="card">
-        <h2>Textos da proposta</h2>
-        <div class="grid2" id="g_textos"></div>
-        <div id="g_txtEditor" style="display:none;margin-top:10px">
-          <label for="g_txtTit">Título (vazio = sem título)</label><input id="g_txtTit">
-          <label for="g_txt">Texto (linhas com “• ” viram tópicos; [CLIENTE] vira o nome)</label><textarea id="g_txt" style="min-height:160px"></textarea>
-        </div>
+      <div class="grid2">
+        <button class="b-linha" onclick="verPdf()">Ver PDF (conferir)</button>
+        <button class="b-ouro" id="g_enviar" onclick="enviarProposta(this)">Enviar proposta</button>
       </div>
-      <div class="card" id="g_salvarCard" style="display:none">
-        <label for="g_nomeModelo">Nome do seu modelo</label><input id="g_nomeModelo" placeholder="Ex.: Prefeituras – pacote 4 mil">
-        <button class="b-ouro larga" style="margin-top:10px" onclick="salvarModelo()">Salvar modelo</button>
-      </div>
-      <div class="grid3">
-        <button class="b-linha" onclick="verPdf()">Ver PDF</button>
-        <button class="b-linha" onclick="mostrarSalvar()">Salvar modelo</button>
-        <button class="b-ouro" id="g_enviar" onclick="enviarProposta(this)">Enviar</button>
-      </div>
-      <button class="b-cinza larga" style="margin-top:8px" id="g_soSalvar" onclick="aplicar(false)">Só guardar o ajuste (sem enviar)</button>
+      <button class="b-cinza larga" style="margin-top:8px" id="g_soSalvar" onclick="aplicar(false)">Só guardar ajuste deste cliente (sem enviar)</button>
       <div id="g_pdf" class="mini" style="margin-top:10px"></div>
       <button class="b-cinza larga" style="margin-top:8px;display:none" id="g_apagar" onclick="confirmarFn(this, apagarModelo)">Apagar este modelo meu</button>
     </div>
@@ -204,6 +223,9 @@
   <!-- ========== CLIENTES ========== -->
   <section class="aba" id="a-clientes">
     <h1>Clientes</h1>
+    <div class="card" style="margin-bottom:10px">
+      <div class="mini" style="line-height:1.6"><b>Para que serve esta aba:</b> ver o andamento dos contatos. <b>Responderam</b> = pessoas que responderam e você precisa tratar. <b>Aguardando</b> = já recebeu proposta e ainda não respondeu. <b>Problemas</b> = teve erro no envio (precisa revisar).</div>
+    </div>
     <div class="chips">
       <button class="chip on" id="c-f1" onclick="filtroCli(1)">Responderam</button>
       <button class="chip" id="c-f2" onclick="filtroCli(2)">Aguardando</button>
@@ -331,18 +353,58 @@
   function carregar(avisar) {
     chamar('painelDados', [], d => { D = d; desenhar(); if (avisar) toast('Atualizado.', 2000); });
   }
+  function setPastaModelos(m) {
+    const a = $('g_pastaModelos');
+    if (!a) return;
+    if (m && m.pastaModelos) { a.href = m.pastaModelos; a.style.display = ''; }
+    else a.style.display = 'none';
+  }
   function garantirModelos(depois) {
     if (MODELOS.length) { depois && depois(); return; }
-    chamar('painelModelos', [], m => { MODELOS = m.modelos; CATALOGO = m.catalogo; depois && depois(); });
+    chamar('painelModelos', [], m => { MODELOS = m.modelos; CATALOGO = m.catalogo; setPastaModelos(m); depois && depois(); });
+  }
+  function atualizarModelos() {
+    if (ocupado) return;
+    const atual = val('g_modelo');
+    ocupado = true; toast('Atualizando modelos do Drive…', 20000);
+    chamar('painelAtualizarModelos', [], m => {
+      ocupado = false; MODELOS = m.modelos || []; CATALOGO = m.catalogo || CATALOGO; setPastaModelos(m);
+      const sel = $('g_modelo');
+      if (sel) sel.innerHTML = '<option value="">Automático (pelo tipo de cliente)</option>' + opcoesModelos(atual);
+      toast(m.msg || 'Modelos atualizados.');
+    }, e => { ocupado = false; toast('Erro: ' + e.message, 9000); });
   }
   function nomeFam(f) { return { PREF: 'Prefeituras', EMP: 'Empresas', EMPAUTA: 'EM PAUTA', ARQUIVO: 'arquivo' }[f] || f; }
-  function opcoesModelos(sel) {
-    const grupos = [['PADRAO', 'Padrão'], ['MEU', 'Meus modelos'], ['PASTA', 'Da pasta Modelos']];
+  function opcoesModelos(sel, soPadrao) {
+    const grupos = [['PADRAO', 'Modelo padrão'], ['MEU', 'Meus modelos salvos'], ['PASTA', 'Modelos da pasta do Drive']];
     return grupos.map(([o, t]) => {
-      const ms = MODELOS.filter(m => m.origem === o);
+      let ms = MODELOS.filter(m => m.origem === o);
+      if (soPadrao) ms = ms.filter(m => m.id === 'PAD_PREF');
       if (!ms.length) return '';
       return '<optgroup label="' + t + '">' + ms.map(m => '<option value="' + esc(m.id) + '"' + (m.id === sel ? ' selected' : '') + '>' + esc(m.nome) + '</option>').join('') + '</optgroup>';
     }).join('');
+  }
+  function preencherModelos(sel) {
+    const s = $('g_modelo');
+    if (!s) return;
+    const atual = sel || s.value || 'PAD_PREF';
+    // Simples: só modelo padrão. Ao criar/editar, mostra todos.
+    if (!EDITAR_MODELO) {
+      s.innerHTML = opcoesModelos(atual, true) || '<option value="PAD_PREF">Modelo padrão</option>';
+      if (![...s.options].some(o => o.value === atual)) s.value = 'PAD_PREF';
+    } else {
+      s.innerHTML = opcoesModelos(atual, false) || '<option value="PAD_PREF">Modelo padrão</option>';
+      if (atual && [...s.options].some(o => o.value === atual)) s.value = atual;
+    }
+  }
+  function toggleEditarModelo() {
+    EDITAR_MODELO = !EDITAR_MODELO;
+    const ed = $('g_editor');
+    if (ed) ed.style.display = EDITAR_MODELO ? '' : 'none';
+    const b = $('g_btnEditar');
+    if (b) b.textContent = EDITAR_MODELO ? 'Fechar edição' : 'Criar / editar modelo';
+    preencherModelos(val('g_modelo') || (P && P.id) || 'PAD_PREF');
+    if (EDITAR_MODELO && P) desenharGerador();
   }
 
   /* ---------- desenhar ---------- */
@@ -518,26 +580,27 @@
   }
 
   /* ---------- PROPOSTAS (gerador) ---------- */
-  let PEND = null;
+  let PEND = null, EDITAR_MODELO = false;
   function abrirGerador(alvo, modelo) { PEND = { alvo: alvo, modelo: modelo || '' }; ir('propostas'); }
   function prepararGerador() {
     if (PEND) ALVO = PEND.alvo;
     montarAlvos();
-    if (PEND) { const m = PEND.modelo; PEND = null; if (m) $('g_modelo').value = m; carregarProposta(!!m); }
-    else if (!P) carregarProposta();
+    preencherModelos('PAD_PREF');
+    if (PEND) { const m = PEND.modelo; PEND = null; if (m) { EDITAR_MODELO = true; toggleEditarModelo(); toggleEditarModelo(); preencherModelos(m); $('g_modelo').value = m; carregarProposta(!!m); return; } }
+    if (!P) carregarProposta();
   }
   function montarAlvos() {
     const d = D || { ajustar: [], aprovar: [], reuniao: [], aguardando: [] };
-    const ops = [['{"tipo":"nenhum"}', 'Só montar um modelo']];
+    const ops = [['{"tipo":"nenhum"}', 'Ninguém — só criar/ajustar modelo (não envia)']];
     const lotes = {};
     d.ajustar.concat(d.aprovar).forEach(c => { const k = c.pesquisa; lotes[k] = (lotes[k] || 0) + 1; });
-    Object.keys(lotes).forEach(k => ops.push([JSON.stringify({ tipo: 'lote', pesquisa: k }), 'Lote: ' + k + ' (' + lotes[k] + ')']));
+    Object.keys(lotes).forEach(k => ops.push([JSON.stringify({ tipo: 'lote', pesquisa: k }), 'Lote de pesquisa: ' + k + ' (' + lotes[k] + ' contatos)']));
     const vistos = {};
-    d.ajustar.concat(d.reuniao, d.aguardando).forEach(c => { if (vistos[c.id]) return; vistos[c.id] = 1; ops.push([JSON.stringify({ tipo: 'cliente', id: c.id }), (c.empresa || c.nome)]); });
+    d.ajustar.concat(d.reuniao, d.aguardando).forEach(c => { if (vistos[c.id]) return; vistos[c.id] = 1; ops.push([JSON.stringify({ tipo: 'cliente', id: c.id }), 'Cliente: ' + (c.empresa || c.nome)]); });
     const atual = ALVO ? JSON.stringify(ALVO) : ops[0][0];
-    if (!ops.some(o => o[0] === atual) && ALVO && ALVO.tipo === 'cliente') ops.push([atual, 'Cliente ' + ALVO.id]);
+    if (!ops.some(o => o[0] === atual) && ALVO && ALVO.tipo === 'cliente') ops.push([atual, 'Cliente: ' + ALVO.id]);
     $('g_alvo').innerHTML = ops.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === atual ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
-    if ($('g_modelo').options.length === 0) $('g_modelo').innerHTML = '<option value="">Automático (pelo tipo de cliente)</option>' + opcoesModelos('');
+    if ($('g_modelo').options.length === 0) $('g_modelo').innerHTML = opcoesModelos('PAD_PREF');
   }
   function carregarProposta(porModelo) {
     try { ALVO = JSON.parse($('g_alvo').value); } catch (e) { ALVO = { tipo: 'nenhum' }; }
@@ -546,14 +609,15 @@
     chamar('painelCarregarProposta', [ALVO, mid], r => {
       if (r.erro) { $('g_info').textContent = r.erro; $('g_corpo').style.display = 'none'; return; }
       P = r.p; TXT_SEL = -1;
+      preencherModelos(P.id || mid || 'PAD_PREF');
       if (P.id && $('g_modelo').querySelector('option[value="' + P.id + '"]')) $('g_modelo').value = P.id;
       $('g_frase').value = r.frase || '';
       $('g_frase').placeholder = r.fraseDefault || '';
       $('g_fraseCard').style.display = ALVO.tipo === 'cliente' ? '' : 'none';
-      $('g_info').innerHTML = ALVO.tipo === 'lote' ? 'O ajuste vale para os <b>' + r.qtd + '</b> contatos desse lote. A frase de cada cliente continua a que o Claude escreveu.'
-        : ALVO.tipo === 'nenhum' ? 'Monte e toque em <b>Salvar modelo</b>. O PDF de exemplo sai com [Nome do cliente].'
-        : (r.jaEnviada ? 'Este cliente já recebeu a proposta. <b>Enviar</b> manda a versão ' + (r.versao + 1) + '.' : 'Proposta de ' + esc(r.nome) + '.');
-      $('g_enviar').textContent = r.jaEnviada ? 'Enviar v' + (r.versao + 1) : 'Enviar';
+      $('g_info').innerHTML = ALVO.tipo === 'lote' ? 'Isso vale para os <b>' + r.qtd + '</b> contatos desse lote. A frase de cada cliente continua a que o Claude escreveu.'
+        : ALVO.tipo === 'nenhum' ? 'Você está só criando/ajustando um modelo (ninguém recebe). O PDF de exemplo sai com [Nome do cliente].'
+        : (r.jaEnviada ? 'Este cliente já recebeu proposta. <b>Enviar</b> vai mandar a versão ' + (r.versao + 1) + '.' : 'Proposta para <b>' + esc(r.nome) + '</b>.');
+      $('g_enviar').textContent = r.jaEnviada ? 'Enviar versão ' + (r.versao + 1) : 'Enviar proposta';
       $('g_enviar').style.display = ALVO.tipo === 'nenhum' ? 'none' : '';
       $('g_soSalvar').style.display = ALVO.tipo === 'nenhum' || r.jaEnviada ? 'none' : '';
       $('g_apagar').style.display = P.origem === 'MEU' ? '' : 'none';
@@ -564,7 +628,9 @@
   }
   function desenharGerador() {
     const arq = P.familia === 'ARQUIVO';
-    $('g_itens').innerHTML = arq ? '<div class="mini">Este é um arquivo pronto da pasta Modelos' + (P.editavel ? ': o bot troca [CLIENTE], [CIDADE] e [VALOR] no texto.' : ' (Word ou PDF): vai do jeito que está.') + '</div>'
+    const resumo = $('g_resumoModelo');
+    if (resumo) resumo.innerHTML = '<b>Modelo:</b> ' + esc(P.nome || 'Modelo padrão') + '<br><span class="mini">' + (arq ? 'Arquivo da pasta Modelos (o texto vem do Google Docs/arquivo).' : 'Modelo padrão pronto. Use “Criar / editar modelo” só se quiser personalizar.') + '</span>';
+    $('g_itens').innerHTML = arq ? '<div class="mini">Este é um arquivo da pasta Modelos' + (P.editavel ? ': o bot troca [CLIENTE], [CIDADE] e [VALOR] no texto.' : ' (Word/PDF): vai do jeito que está.') + '</div>'
       : (P.itens || []).map((it, i) =>
         '<div class="itemprop"><input aria-label="Item" value="' + esc(it.nome) + '" oninput="P.itens[' + i + '].nome=this.value">' +
         '<input aria-label="Valor" inputmode="decimal" placeholder="valor" value="' + esc(it.valor === '' || it.valor == null ? '' : reais(it.valor)) + '" onchange="P.itens[' + i + '].valor=numero(this.value);this.value=P.itens[' + i + '].valor===\'\'?\'\':reais(P.itens[' + i + '].valor);desenharValores()">' +
@@ -582,6 +648,8 @@
       ts.map((t, i) => '<button class="btn txtbtn' + (i === TXT_SEL ? ' on' : '') + '" onclick="selTxt(' + i + ')">' + esc(t.pos === 'msg' ? t.titulo : (t.titulo || 'Texto de abertura')).slice(0, 34) + ' ›</button>').join('') +
       '<button class="btn txtbtn' + (TXT_SEL === -2 ? ' on' : '') + '" onclick="selTxt(-2)">Assinatura ›</button>';
     $('g_txtEditor').style.display = TXT_SEL === -1 || arq ? 'none' : '';
+    const ed = $('g_editor'); if (ed) ed.style.display = EDITAR_MODELO ? '' : 'none';
+    const b = $('g_btnEditar'); if (b) b.textContent = EDITAR_MODELO ? 'Fechar edição' : 'Criar / editar modelo';
   }
   function togDesc(i) { const el = $('d_' + i); el.style.display = el.style.display === 'none' ? '' : 'none'; }
   function addItem(sel) {
@@ -655,6 +723,7 @@
       ocupado = false;
       if (typeof r === 'string') { toast(r); return; }
       toast(r.msg); P.id = r.id; P.nome = r.nome; P.origem = 'MEU'; $('g_salvarCard').style.display = 'none'; $('g_apagar').style.display = '';
+      if (r.driveUrl) $('g_pdf').innerHTML = '<a class="btn b-linha larga" href="' + esc(r.driveUrl) + '" target="_blank" rel="noopener">Abrir cópia do modelo no Drive</a>';
       MODELOS = []; garantirModelos(() => { $('g_modelo').innerHTML = '<option value="">Automático (pelo tipo de cliente)</option>' + opcoesModelos(r.id); });
     }, e => { ocupado = false; toast('Erro: ' + e.message, 9000); });
   }
@@ -665,7 +734,7 @@
   function enviarProposta(btn) { confirmarFn(btn, () => aplicar(true)); }
   function aplicar(enviar) {
     if (ocupado) return;
-    if (!ALVO || ALVO.tipo === 'nenhum') { toast('Escolha para quem é a proposta.'); return; }
+    if (!ALVO || ALVO.tipo === 'nenhum') { toast('Escolha “Quem vai receber a proposta?” (um cliente ou lote).'); return; }
     const frase = ALVO.tipo === 'cliente' ? $('g_frase').value : null;
     acao('painelAplicarProposta', enviar ? 'Enviando…' : 'Guardando…', ALVO, propostaAtual(), frase, enviar);
   }
