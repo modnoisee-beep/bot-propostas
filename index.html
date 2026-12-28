@@ -89,7 +89,6 @@
 </header>
 
 <main>
-  <!-- ========== INÍCIO ========== -->
   <section class="aba on" id="a-inicio">
     <h1 id="ola">Olá, Francis</h1>
     <div id="alertas"></div>
@@ -112,7 +111,6 @@
     <div class="card"><h2 style="color:var(--tx)">O que aconteceu agora há pouco</h2><div id="eventos"></div></div>
   </section>
 
-  <!-- ========== PESQUISAR ========== -->
   <section class="aba" id="a-pesquisar">
     <h1>Nova pesquisa</h1>
     <div class="card">
@@ -128,16 +126,15 @@
       <a class="btn b-ouro larga" id="repNovos" target="_blank" rel="noopener" onclick="escolheu('novos')">Buscar só contatos novos</a>
       <a class="btn b-linha larga" id="repTudo" style="margin-top:8px" target="_blank" rel="noopener" onclick="escolheu('tudo')">Pesquisar tudo de novo</a>
     </div>
-    <a class="btn b-ouro larga" id="p_link" href="#" target="_blank" rel="noopener" onclick="return abrirPesquisa(event)">Pesquisar com o Claude</a>
-    <p class="mini">O Claude abre com tudo escrito: é só tocar em <b>Enviar</b>. Quando ele terminar, toque em <b>Copiar</b> no bloco de código e cole aqui embaixo.</p>
+    <a class="btn b-ouro larga" id="p_link" href="#" target="_blank" rel="noopener" onclick="return abrirPesquisa(event)">Pesquisar</a>
+    <p class="mini">A pesquisa abre com tudo escrito: é só tocar em <b>Enviar</b>. Quando terminar, toque em <b>Copiar</b> no bloco de código e cole aqui embaixo.</p>
     <div class="card">
-      <h2>Colar resultado do Claude</h2>
-      <textarea id="impTexto" placeholder="Cole aqui o bloco que o Claude entregou"></textarea>
+      <h2>Colar resultado da pesquisa</h2>
+      <textarea id="impTexto" placeholder="Cole aqui o resultado da pesquisa"></textarea>
       <button class="b-ouro larga" style="margin-top:10px" onclick="importar()">Importar</button>
     </div>
   </section>
 
-  <!-- ========== APROVAR ========== -->
   <section class="aba" id="a-aprovar">
     <h1>Para aprovar</h1>
     <div id="aprovar"></div>
@@ -149,7 +146,6 @@
     </div>
   </section>
 
-  <!-- ========== PROPOSTAS (GERADOR) ========== -->
   <section class="aba" id="a-propostas">
     <h1>Gerador de proposta</h1>
     <div class="card" style="margin-bottom:12px">
@@ -220,7 +216,6 @@
     </div>
   </section>
 
-  <!-- ========== CLIENTES ========== -->
   <section class="aba" id="a-clientes">
     <h1>Clientes</h1>
     <div class="card" style="margin-bottom:10px">
@@ -248,7 +243,6 @@
     </div>
   </section>
 
-  <!-- ========== HISTÓRICO ========== -->
   <section class="aba" id="a-historico">
     <div id="h-lista">
       <h1>Pesquisas feitas</h1>
@@ -279,7 +273,6 @@
 <div id="msg" role="status"></div>
 
 <script>
-  // Link do app: ...#u=<URL do bot>&t=<token>. Fica guardado no celular.
   const CFG_ = (function () {
     const h = new URLSearchParams(location.hash.slice(1));
     let u = h.get('u') || '', t = h.get('t') || '';
@@ -290,7 +283,6 @@
     return { u: u, t: t };
   })();
   const TOKEN = CFG_.t;
-  // Mesmo jeito de chamar do Google (google.script.run), só que pela internet, sem depender da conta Google do celular
   window.google = { script: { run: (function mk(ok, fail) {
     return new Proxy({}, { get: function (_, nome) {
       if (nome === 'withSuccessHandler') return function (f) { return mk(f, fail); };
@@ -307,7 +299,6 @@
   })() } };
   let ocupado = false, D = null, ABA = 'inicio', MODELOS = [], CATALOGO = [], P = null, ALVO = null, TXT_SEL = -1, HIST = [], HDET = null, HFILTRO = 1;
 
-  /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function $(id) { return document.getElementById(id); }
   function val(id) { const el = $(id); return el ? el.value.trim() : ''; }
@@ -329,7 +320,6 @@
     chamar(fn, args, res => { fim(); toast(typeof res === 'string' ? res : (res && res.msg) || 'Feito'); carregar(); if (ABA === 'historico' && HDET) abrirHist(HDET.pesquisa); },
       e => { fim(); toast('Erro: ' + e.message, 9000); });
   }
-  // Toque duplo para confirmar
   function confirmar(btn, fn, texto) {
     const args = Array.prototype.slice.call(arguments, 3);
     if (btn.dataset.arm === '1') { btn.dataset.arm = ''; acao.apply(null, [fn, texto].concat(args)); return; }
@@ -338,7 +328,6 @@
   function confirmarFn(btn, f) { if (btn.dataset.arm === '1') { btn.dataset.arm = ''; f(btn); return; } armar(btn); }
   function armar(btn) { btn.dataset.arm = '1'; const orig = btn.textContent; btn.textContent = 'Toque de novo para confirmar'; setTimeout(() => { btn.dataset.arm = ''; btn.textContent = orig; }, 4000); }
 
-  /* ---------- abas ---------- */
   function ir(aba) {
     ABA = aba;
     document.querySelectorAll('.aba').forEach(s => s.classList.toggle('on', s.id === 'a-' + aba));
@@ -349,7 +338,6 @@
     if (aba === 'aprovar') garantirModelos(() => { if (D) desenharAprovar(); });
   }
 
-  /* ---------- dados ---------- */
   function carregar(avisar) {
     chamar('painelDados', [], d => { D = d; desenhar(); if (avisar) toast('Atualizado.', 2000); });
   }
@@ -388,7 +376,6 @@
     const s = $('g_modelo');
     if (!s) return;
     const atual = sel || s.value || 'PAD_PREF';
-    // Simples: só modelo padrão. Ao criar/editar, mostra todos.
     if (!EDITAR_MODELO) {
       s.innerHTML = opcoesModelos(atual, true) || '<option value="PAD_PREF">Modelo padrão</option>';
       if (![...s.options].some(o => o.value === atual)) s.value = 'PAD_PREF';
@@ -407,20 +394,17 @@
     if (EDITAR_MODELO && P) desenharGerador();
   }
 
-  /* ---------- desenhar ---------- */
   function desenhar() {
     const d = D;
     if (d.planilhaUrl) PLANILHA = d.planilhaUrl;
     $('atualizado').textContent = 'v' + d.versao + '\n' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     const h = new Date().getHours();
     $('ola').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', Francis';
-    // estado
     if (d.pausado) { $('bola').style.background = 'var(--vm)'; $('estado').textContent = 'Robô pausado'; $('estado2').textContent = 'Nada sai até você tocar em Ligar.'; }
     else if (!d.horario) { $('bola').style.background = 'var(--ouro)'; $('estado').textContent = 'Robô ligado'; $('estado2').textContent = 'Fora do horário de envio. Volta a enviar sozinho no horário.'; }
     else { $('bola').style.background = 'var(--vd)'; $('estado').textContent = 'Robô ligado'; $('estado2').textContent = 'Enviando sozinho.'; }
     $('bIniciar').style.display = d.pausado ? '' : 'none';
     $('bPausar').style.display = d.pausado ? 'none' : '';
-    // alertas
     const al = [];
     if (d.teste) al.push('<div class="aviso"><b>Modo teste ligado:</b> nada vai para os clientes de verdade.</div>');
     if (!d.pausado && d.ultimoCiclo && (d.agora - d.ultimoCiclo) > 15 * 60000) al.push('<div class="alerta">O robô não roda sozinho ' + ha(d.ultimoCiclo) + '. Toque em “Enviar agora” ou avise o Silas.</div>');
@@ -428,7 +412,6 @@
     if (d.cota <= 10) al.push('<div class="aviso">Restam só ' + d.cota + ' e-mails hoje (limite do Gmail). O resto sai amanhã sozinho.</div>');
     $('alertas').innerHTML = al.join('');
     $('n1').textContent = d.st.e1; $('n2').textContent = d.st.resp; $('n3').textContent = d.st.e4;
-    // pendências
     const lotes = {}; d.aprovar.forEach(c => lotes[c.pesquisa] = (lotes[c.pesquisa] || 0) + 1);
     const ajL = {}; d.ajustar.forEach(c => ajL[c.pesquisa] = (ajL[c.pesquisa] || 0) + 1);
     const resp = d.reuniao.filter(c => c.respondeu);
@@ -442,7 +425,6 @@
       : '<div class="vazio">Nada pendente. O robô está cuidando de tudo.</div>';
     $('eventos').innerHTML = (d.eventos || []).length ? d.eventos.map(e => '<div class="evento' + (e.erro ? ' erro' : '') + '"><span>' + esc(e.hora) + '</span><span>' + esc(e.txt) + '</span></div>').join('')
       : '<div class="vazio">Ainda nada hoje.</div>';
-    // contadores na barra
     const qa = d.aprovar.length + d.contato.length, qc = resp.length;
     $('q-aprovar').style.display = qa ? '' : 'none'; $('q-aprovar').textContent = qa;
     $('q-clientes').style.display = qc ? '' : 'none'; $('q-clientes').textContent = qc;
@@ -450,7 +432,6 @@
   }
   function irPara(x) { if (x === 'clientes3') { ir('clientes'); filtroCli(3); } else ir(x); }
 
-  /* ---------- APROVAR ---------- */
   let GN = [], SEL_AP = {};
   function desenharAprovar() {
     const d = D; if (!d) return;
@@ -471,11 +452,9 @@
         '<button class="b-ouro larga" style="margin-top:10px" onclick="aprovarLote(this,' + gi + ')">Aprovar as ' + cs.length + '</button>' +
         '<details style="margin-top:6px"><summary>Ver a lista e tirar alguma</summary>' + cs.map(cardLead).join('') + '</details></div>';
     }).join('') : '<div class="card"><div class="vazio">Nenhuma pesquisa esperando aprovação. Faça uma nova na aba Pesquisar.</div></div>';
-    // ajustes
     const aj = {}; d.ajustar.forEach(c => (aj[c.pesquisa] = aj[c.pesquisa] || []).push(c));
     $('cardAjuste').style.display = d.ajustar.length ? '' : 'none';
     $('ajustar').innerHTML = Object.keys(aj).map(k => '<div class="link" onclick="abrirGerador({tipo:\'lote\',pesquisa:' + esc(JSON.stringify(k)) + '})"><span>' + esc(k) + ' (' + aj[k].length + ')</span><b>Abrir gerador ›</b></div>').join('');
-    // setor
     $('cardContato').style.display = d.contato.length ? '' : 'none';
     $('contato').innerHTML = d.contato.map(c =>
       '<div class="item"><b>' + esc(c.empresa || c.nome) + '</b><div class="mini">WhatsApp do ' + esc(c.wasetor || 'setor') + ' · faltam ' + esc(c.falta) + '</div>' +
@@ -507,7 +486,6 @@
     acao('painelContato', 'Salvando…', id, d);
   }
 
-  /* ---------- PESQUISAR ---------- */
   let PLANILHA = '', PAREC = null, ESCOLHA = '', _tp = null;
   function textoPesquisa(tipo, regiao, qtd, excluir) {
     const d = new Date(), hoje = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
@@ -533,13 +511,13 @@
     const tipo = val('p_tipo'), regiao = val('p_regiao'), qtd = Math.max(1, Math.min(100, parseInt(val('p_qtd'), 10) || 30));
     return { tipo, regiao, qtd, ok: !!(tipo && regiao) };
   }
-  function urlClaude(txt) { return 'https://claude.ai/new?q=' + encodeURIComponent(txt); }
+  function urlPesquisa(txt) { return 'https://claude.ai/new?q=' + encodeURIComponent(txt); }
   function linkPesquisa() {
     const p = dadosPesquisa();
-    $('p_link').href = p.ok ? urlClaude(textoPesquisa(p.tipo, p.regiao, p.qtd)) : '#';
+    $('p_link').href = p.ok ? urlPesquisa(textoPesquisa(p.tipo, p.regiao, p.qtd)) : '#';
     if (PAREC && PAREC.achou.length) {
-      $('repNovos').href = urlClaude(textoPesquisa(p.tipo, p.regiao, p.qtd, PAREC.nomes));
-      $('repTudo').href = urlClaude(textoPesquisa(p.tipo, p.regiao, p.qtd));
+      $('repNovos').href = urlPesquisa(textoPesquisa(p.tipo, p.regiao, p.qtd, PAREC.nomes));
+      $('repTudo').href = urlPesquisa(textoPesquisa(p.tipo, p.regiao, p.qtd));
     }
   }
   function mudouPesquisa() {
@@ -570,16 +548,15 @@
   }
   function copiar(txt) {
     try { navigator.clipboard.writeText(txt); } catch (x) { }
-    toast('Abrindo o Claude… Se a mensagem não aparecer escrita, é só colar (já copiei).', 8000);
+    toast('Abrindo a pesquisa… Se a mensagem não aparecer escrita, é só colar (já copiei).', 8000);
   }
   function importar() {
     const t = val('impTexto');
-    if (!t) { toast('Cole o resultado do Claude primeiro.'); return; }
+    if (!t) { toast('Cole o resultado da pesquisa primeiro.'); return; }
     acao('painelImportar', 'Importando…', t);
     $('impTexto').value = '';
   }
 
-  /* ---------- PROPOSTAS (gerador) ---------- */
   let PEND = null, EDITAR_MODELO = false;
   function abrirGerador(alvo, modelo) { PEND = { alvo: alvo, modelo: modelo || '' }; ir('propostas'); }
   function prepararGerador() {
@@ -614,7 +591,7 @@
       $('g_frase').value = r.frase || '';
       $('g_frase').placeholder = r.fraseDefault || '';
       $('g_fraseCard').style.display = ALVO.tipo === 'cliente' ? '' : 'none';
-      $('g_info').innerHTML = ALVO.tipo === 'lote' ? 'Isso vale para os <b>' + r.qtd + '</b> contatos desse lote. A frase de cada cliente continua a que o Claude escreveu.'
+      $('g_info').innerHTML = ALVO.tipo === 'lote' ? 'Isso vale para os <b>' + r.qtd + '</b> contatos desse lote. A frase de cada cliente continua a que veio da pesquisa.'
         : ALVO.tipo === 'nenhum' ? 'Você está só criando/ajustando um modelo (ninguém recebe). O PDF de exemplo sai com [Nome do cliente].'
         : (r.jaEnviada ? 'Este cliente já recebeu proposta. <b>Enviar</b> vai mandar a versão ' + (r.versao + 1) + '.' : 'Proposta para <b>' + esc(r.nome) + '</b>.');
       $('g_enviar').textContent = r.jaEnviada ? 'Enviar versão ' + (r.versao + 1) : 'Enviar proposta';
@@ -680,7 +657,6 @@
     }
     h += P.familia === 'ARQUIVO' ? '' : '<label for="g_obs">Observação abaixo do valor</label><textarea id="g_obs" style="min-height:60px" onchange="lerForm()">' + esc(inv.obs || '') + '</textarea>';
     $('g_valores').innerHTML = h;
-    // mostra o valor formatado de volta
     ['g_vcheio', 'g_vesp'].forEach(id => { const el = $(id); if (el) el.addEventListener('blur', () => { const n = numero(el.value); el.value = n === '' ? '' : reais(n); }); });
   }
   function lerForm() {
@@ -739,7 +715,6 @@
     acao('painelAplicarProposta', enviar ? 'Enviando…' : 'Guardando…', ALVO, propostaAtual(), frase, enviar);
   }
 
-  /* ---------- CLIENTES ---------- */
   let CF = 1;
   function filtroCli(n) { CF = n; [1, 2, 3].forEach(i => { $('c-f' + i).classList.toggle('on', i === n); $('cli' + i).style.display = i === n ? '' : 'none'; }); }
   function botaoVersao(c) { return '<button class="b-linha peq" onclick="abrirGerador({tipo:\'cliente\',id:\'' + esc(c.id) + '\'})">Nova versão da proposta</button>'; }
@@ -771,7 +746,6 @@
     $('detNovo').open = false;
   }
 
-  /* ---------- HISTÓRICO ---------- */
   function carregarHistorico() {
     voltarHist();
     chamar('painelHistorico', [], h => {
